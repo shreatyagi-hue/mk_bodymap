@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mindful Kala — Body Map</title>
+  <style>
+    :root{
+      --bg1:#f7f7ff;
+      --bg2:#eef6ff;
+      --card: rgba(255,255,255,.86);
+      --border: rgba(15,23,42,.10);
+      --ink:#0f172a;
+      --muted:#64748b;
+      --brand:#1d4ed8;
+      --brand2:#0ea5e9;
+      --shadow: 0 18px 45px rgba(2,6,23,.10);
+      --radius:18px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--ink);
+      background:
+        radial-gradient(1200px 700px at 15% 10%, rgba(14,165,233,.14), transparent 55%),
+        radial-gradient(900px 600px at 85% 20%, rgba(29,78,216,.12), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+    }
+
+    header{
+      padding:22px 16px 10px;
+      text-align:center;
+    }
+    .title{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:10px 14px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background:rgba(255,255,255,.65);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 30px rgba(2,6,23,.08);
+    }
+    .title .badge{
+      width:10px; height:10px; border-radius:50%;
+      background: linear-gradient(180deg, var(--brand), var(--brand2));
+    }
+    h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+      font-weight:800;
+    }
+    header p{
+      margin:10px auto 0;
+      max-width:900px;
+      color:var(--muted);
+      font-size:13.5px;
+      line-height:1.45;
+    }
+
+    .wrap{
+      max-width:1100px;
+      margin: 10px auto 26px;
+      padding: 0 14px 24px;
+      display:grid;
+      grid-template-columns: 380px 1fr;
+      gap:14px;
+      align-items:start;
+    }
+    @media (max-width: 960px){
+      .wrap{grid-template-columns:1fr}
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+    }
+    .card .hd{
+      padding:14px 14px 10px;
+      border-bottom:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.35));
+    }
+    .card .hd h2{margin:0; font-size:15px}
+    .card .hd .sub{margin-top:6px; color:var(--muted); font-size:12.5px; line-height:1.4}
+    .card .bd{padding:14px}
+
+    .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background:rgba(255,255,255,.85);
+      cursor:pointer;
+      user-select:none;
+      transition:transform .05s ease, border-color .15s ease, box-shadow .15s ease;
+      font-size:13.5px;
+    }
+    .pill:active{transform:scale(.98)}
+    .pill.sel{
+      border-color: rgba(29,78,216,.55);
+      box-shadow:0 0 0 3px rgba(29,78,216,.12);
+    }
+    .pill .dot{width:10px; height:10px; border-radius:50%}
+
+    label{display:block; font-size:12.5px; color:var(--muted); margin:12px 0 6px}
+    input[type="range"]{width:100%}
+
+    textarea{
+      width:100%;
+      min-height:92px;
+      resize:vertical;
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px 11px;
+      font-family:var(--font);
+      outline:none;
+      background:rgba(255,255,255,.88);
+    }
+    textarea:focus{
+      border-color: rgba(29,78,216,.55);
+      box-shadow:0 0 0 3px rgba(29,78,216,.12);
+    }
+
+    .btn{
+      border:none;
+      border-radius:14px;
+      padding:10px 12px;
+      cursor:pointer;
+      font-weight:800;
+      background: linear-gradient(180deg, var(--brand), #1e40af);
+      color:#fff;
+      box-shadow: 0 10px 22px rgba(29,78,216,.22);
+    }
+    .btn.secondary{
+      background:rgba(255,255,255,.9);
+      color:var(--ink);
+      border:1px solid var(--border);
+      box-shadow:none;
+    }
+    .btn.danger{
+      background: linear-gradient(180deg, #dc2626, #991b1b);
+      box-shadow: 0 10px 22px rgba(220,38,38,.18);
+    }
+    .btn:active{transform:scale(.99)}
+    .btn:disabled{opacity:.55; cursor:not-allowed; transform:none}
+
+    /* Stage */
+    .stage{
+      background:rgba(255,255,255,.72);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      position:relative;
+      padding:14px;
+      backdrop-filter: blur(10px);
+    }
+    .stageTop{
+      display:flex; justify-content:space-between; align-items:center;
+      gap:10px; flex-wrap:wrap;
+      padding:2px 2px 10px;
+    }
+    .stageTop .hint{
+      color:var(--muted);
+      font-size:12.5px;
+      line-height:1.35;
+    }
+    .chip{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.75);
+      font-size:12.5px;
+      color:var(--muted);
+    }
+
+    svg{display:block; width:100%; height:auto; touch-action: manipulation;}
+    .list{
+      margin-top:10px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      max-height:260px;
+      overflow:auto;
+      padding-right:6px;
+    }
+    .item{
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:10px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+      background:rgba(255,255,255,.78);
+    }
+    .item strong{display:block; font-size:13px}
+    .meta{font-size:12px; color:var(--muted); margin-top:2px}
+    .tag{
+      display:inline-flex; align-items:center; gap:6px;
+      font-size:12px;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      color:var(--muted);
+      background:#fff;
+    }
+    .foot{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.4;
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="title">
+    <span class="badge"></span>
+    <h1>Mindful Kala — Map it Out</h1>
+  </div>
+  <p>
+    Choose a sensation, then tap on the body where you notice it.
+    You can log multiple spots. (Click a marker to delete it.)
+  </p>
+</header>
+
+<div class="wrap">
+
+  <!-- Left panel -->
+  <section class="card">
+    <div class="hd">
+      <h2>Choose a sensation</h2>
+      <div class="sub">Then click/tap the body to place a marker. Adjust intensity + add notes if you want.</div>
+    </div>
+    <div class="bd">
+      <div id="sensationPills" class="row"></div>
+
+      <label for="intensity">Intensity (1–10)</label>
+      <input id="intensity" type="range" min="1" max="10" value="5" />
+      <div class="row" style="justify-content:space-between; margin-top:6px;">
+        <span class="chip">low</span>
+        <span class="chip"><span style="font-weight:900; color:var(--ink)" id="intensityVal">5</span></span>
+        <span class="chip">high</span>
+      </div>
+
+      <label for="notes">Notes (optional)</label>
+      <textarea id="notes" placeholder="What does it feel like? When did it start? What helps?"></textarea>
+
+      <div class="row" style="margin-top:12px;">
+        <button class="btn secondary" id="undoBtn" disabled>Undo</button>
+        <button class="btn danger" id="clearBtn" disabled>Clear all</button>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <button class="btn" id="exportJsonBtn" disabled>Export JSON</button>
+        <button class="btn secondary" id="exportPngBtn" disabled>Export PNG</button>
+      </div>
+
+      <div class="foot">
+        Privacy note: this page doesn’t send data anywhere unless you add a “Submit” endpoint later.
+      </div>
+
+      <div style="margin-top:14px; font-weight:900; font-size:13px;">Logged markers</div>
+      <div id="markerList" class="list"></div>
+    </div>
+  </section>
+
+  <!-- Right panel -->
+  <section class="stage">
+    <div class="stageTop">
+      <div class="hint">
+        <strong>Instructions:</strong> Select a sensation → tap on the body → export when done.
+      </div>
+      <div class="chip">Tip: on mobile, one tap = one marker</div>
+    </div>
+
+    <!-- Outline-style body (soft fill + dark outline) -->
+    <svg id="bodySvg" viewBox="0 0 520 820" role="img" aria-label="Body map outline">
+      <defs>
+        <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="rgba(2,6,23,.18)"/>
+        </filter>
+      </defs>
+
+      <!-- background inside stage -->
+      <rect x="0" y="0" width="520" height="820" fill="transparent" />
+
+      <!-- body group -->
+      <g id="bodyGroup" filter="url(#softShadow)">
+        <!-- soft body fill -->
+        <path id="bodyFill"
+              d="M260 95
+                 C230 95 205 120 205 154
+                 C205 186 230 215 260 215
+                 C290 215 315 186 315 154
+                 C315 120 290 95 260 95
+                 Z
+
+                 M210 235
+                 C190 245 175 265 170 295
+                 C165 325 160 350 150 390
+                 C142 420 132 455 140 470
+                 C150 490 175 487 182 465
+                 C192 430 202 385 210 345
+                 C214 326 230 308 250 300
+                 L250 520
+                 C250 560 235 610 230 660
+                 C225 710 220 745 220 770
+                 C220 796 242 805 255 792
+                 C270 776 276 735 282 690
+                 C286 660 292 615 300 575
+                 C308 615 314 660 318 690
+                 C324 735 330 776 345 792
+                 C358 805 380 796 380 770
+                 C380 745 375 710 370 660
+                 C365 610 350 560 350 520
+                 L350 300
+                 C370 308 386 326 390 345
+                 C398 385 408 430 418 465
+                 C425 487 450 490 460 470
+                 C468 455 458 420 450 390
+                 C440 350 435 325 430 295
+                 C425 265 410 245 390 235
+                 C370 225 330 225 300 235
+                 C290 238 278 240 260 240
+                 C242 240 230 238 220 235
+                 C205 230 220 230 210 235
+                 Z
+
+                 M235 770
+                 C230 785 240 805 265 805
+                 C290 805 300 785 295 770
+                 Z
+
+                 M285 770
+                 C280 785 290 805 315 805
+                 C340 805 350 785 345 770
+                 Z"
+              fill="#dfe9ff" stroke="none"/>
+
+        <!-- outline (single continuous-ish overlay for the “outline look”) -->
+        <path id="bodyOutline"
+              d="M260 95
+                 C230 95 205 120 205 154
+                 C205 186 230 215 260 215
+                 C290 215 315 186 315 154
+                 C315 120 290 95 260 95
+                 Z
+
+                 M210 235
+                 C190 245 175 265 170 295
+                 C165 325 160 350 150 390
+                 C142 420 132 455 140 470
+                 C150 490 175 487 182 465
+                 C192 430 202 385 210 345
+                 C214 326 230 308 250 300
+                 L250 520
+                 C250 560 235 610 230 660
+                 C225 710 220 745 220 770
+                 C220 796 242 805 255 792
+                 C270 776 276 735 282 690
+                 C286 660 292 615 300 575
+                 C308 615 314 660 318 690
+                 C324 735 330 776 345 792
+                 C358 805 380 796 380 770
+                 C380 745 375 710 370 660
+                 C365 610 350 560 350 520
+                 L350 300
+                 C370 308 386 326 390 345
+                 C398 385 408 430 418 465
+                 C425 487 450 490 460 470
+                 C468 455 458 420 450 390
+                 C440 350 435 325 430 295
+                 C425 265 410 245 390 235
+                 C370 225 330 225 300 235
+                 C290 238 278 240 260 240
+                 C242 240 230 238 220 235
+                 C205 230 220 230 210 235
+                 Z"
+              fill="none" stroke="#334155" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- tiny ears (simple outline) -->
+        <path d="M204 158 C190 160 188 178 202 186" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+        <path d="M316 158 C330 160 332 178 318 186" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+      </g>
+
+      <!-- markers layer -->
+      <g id="markersLayer"></g>
+    </svg>
+  </section>
+</div>
+
+<script>
+  const SENSATIONS = [
+    { key:"coolness", label:"Coolness", color:"#3b82f6" },
+    { key:"warmth", label:"Warmth", color:"#f97316" },
+    { key:"changing_temp", label:"Changing temperature", color:"#0ea5e9" },
+    { key:"relaxing", label:"Relaxing", color:"#22c55e" },
+    { key:"calming", label:"Calming", color:"#14b8a6" },
+    { key:"peaceful", label:"Peaceful", color:"#64748b" },
+    { key:"tingling", label:"Tingling", color:"#a855f7" },
+    { key:"pressure", label:"Pressure", color:"#2563eb" },
+    { key:"expanding", label:"Expanding", color:"#ef4444" },
+    { key:"tightness", label:"Tightness", color:"#111827" },
+    { key:"lightness", label:"Lightness", color:"#eab308" },
+    { key:"heaviness", label:"Heaviness", color:"#0f172a" },
+  ];
+
+  const elPills = document.getElementById("sensationPills");
+  const intensity = document.getElementById("intensity");
+  const intensityVal = document.getElementById("intensityVal");
+  const notes = document.getElementById("notes");
+  const bodySvg = document.getElementById("bodySvg");
+  const markersLayer = document.getElementById("markersLayer");
+  const markerList = document.getElementById("markerList");
+
+  const undoBtn = document.getElementById("undoBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const exportJsonBtn = document.getElementById("exportJsonBtn");
+  const exportPngBtn = document.getElementById("exportPngBtn");
+
+  let selected = SENSATIONS[0].key;
+  let markers = []; // {id, x, y, sensationKey, intensity, notes, ts}
+
+  function uid(){
+    return Math.random().toString(16).slice(2) + Date.now().toString(16);
+  }
+
+  function setButtonsEnabled(){
+    const has = markers.length > 0;
+    undoBtn.disabled = !has;
+    clearBtn.disabled = !has;
+    exportJsonBtn.disabled = !has;
+    exportPngBtn.disabled = !has;
+  }
+
+  function renderPills(){
+    elPills.innerHTML = "";
+    SENSATIONS.forEach(s => {
+      const pill = document.createElement("div");
+      pill.className = "pill" + (s.key === selected ? " sel" : "");
+      pill.setAttribute("role","button");
+      pill.tabIndex = 0;
+      pill.innerHTML = `<span class="dot" style="background:${s.color}"></span> ${s.label}`;
+      pill.onclick = () => { selected = s.key; renderPills(); };
+      pill.onkeydown = (e) => {
+        if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pill.click(); }
+      };
+      elPills.appendChild(pill);
+    });
+  }
+
+  function svgPointFromEvent(evt){
+    const pt = bodySvg.createSVGPoint();
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+    pt.x = clientX; pt.y = clientY;
+    const ctm = bodySvg.getScreenCTM().inverse();
+    const svgP = pt.matrixTransform(ctm);
+    return { x: svgP.x, y: svgP.y };
+  }
+
+  function renderMarkers(){
+    markersLayer.innerHTML = "";
+    markers.forEach((m, idx) => {
+      const s = SENSATIONS.find(x => x.key === m.sensationKey);
+      const r = 7 + (m.intensity * 0.8); // intensity changes size
+
+      const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+      g.setAttribute("data-id", m.id);
+
+      const halo = document.createElementNS("http://www.w3.org/2000/svg","circle");
+      halo.setAttribute("cx", m.x);
+      halo.setAttribute("cy", m.y);
+      halo.setAttribute("r", r + 7);
+      halo.setAttribute("fill", s.color);
+      halo.setAttribute("opacity", "0.14");
+
+      const ring = document.createElementNS("http://www.w3.org/2000/svg","circle");
+      ring.setAttribute("cx", m.x);
+      ring.setAttribute("cy", m.y);
+      ring.setAttribute("r", r + 2.8);
+      ring.setAttribute("fill", "none");
+      ring.setAttribute("stroke", "rgba(2,6,23,.28)");
+      ring.setAttribute("stroke-width", "1.4");
+
+      const dot = document.createElementNS("http://www.w3.org/2000/svg","circle");
+      dot.setAttribute("cx", m.x);
+      dot.setAttribute("cy", m.y);
+      dot.setAttribute("r", r);
+      dot.setAttribute("fill", s.color);
+      dot.setAttribute("opacity", "0.93");
+      dot.style.cursor = "pointer";
+
+      const text = document.createElementNS("http://www.w3.org/2000/svg","text");
+      text.setAttribute("x", m.x);
+      text.setAttribute("y", m.y + 4);
+      text.setAttribute("text-anchor","middle");
+      text.setAttribute("font-size","10");
+      text.setAttribute("font-weight","900");
+      text.setAttribute("fill","#fff");
+      text.textContent = String(idx + 1);
+
+      dot.addEventListener("click", (e) => {
+        e.stopPropagation();
+        markers = markers.filter(mm => mm.id !== m.id);
+        renderAll();
+      });
+
+      g.appendChild(halo);
+      g.appendChild(ring);
+      g.appendChild(dot);
+      g.appendChild(text);
+      markersLayer.appendChild(g);
+    });
+  }
+
+  function escapeHtml(str){
+    return str.replace(/[&<>"']/g, (c) => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[c]));
+  }
+
+  function renderList(){
+    markerList.innerHTML = "";
+    if(markers.length === 0){
+      markerList.innerHTML = `<div style="color:var(--muted); font-size:13px;">No markers yet.</div>`;
+      return;
+    }
+    markers.forEach((m, idx) => {
+      const s = SENSATIONS.find(x => x.key === m.sensationKey);
+      const item = document.createElement("div");
+      item.className = "item";
+      const when = new Date(m.ts).toLocaleString();
+
+      item.innerHTML = `
+        <div>
+          <strong>${idx+1}. ${s.label} <span class="tag"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${s.color}"></span> Intensity ${m.intensity}</span></strong>
+          <div class="meta">x:${m.x.toFixed(1)} y:${m.y.toFixed(1)} • ${when}</div>
+          ${m.notes ? `<div style="margin-top:6px; font-size:13px;">${escapeHtml(m.notes)}</div>` : ``}
+          <div class="meta" style="margin-top:6px;">Click the marker on the body to delete it.</div>
+        </div>
+        <button class="btn secondary" style="padding:8px 10px; font-size:12px; height:fit-content;">Delete</button>
+      `;
+      item.querySelector("button").onclick = () => {
+        markers = markers.filter(mm => mm.id !== m.id);
+        renderAll();
+      };
+      markerList.appendChild(item);
+    });
+  }
+
+  function renderAll(){
+    renderPills();
+    renderMarkers();
+    renderList();
+    setButtonsEnabled();
+  }
+
+  intensity.addEventListener("input", () => intensityVal.textContent = intensity.value);
+
+  bodySvg.addEventListener("click", (evt) => {
+    const p = svgPointFromEvent(evt);
+    if(p.x < 0 || p.y < 0 || p.x > 520 || p.y > 820) return;
+
+    markers.push({
+      id: uid(),
+      x: p.x,
+      y: p.y,
+      sensationKey: selected,
+      intensity: Number(intensity.value),
+      notes: notes.value.trim(),
+      ts: Date.now(),
+    });
+    renderAll();
+  }, { passive: true });
+
+  undoBtn.onclick = () => { markers.pop(); renderAll(); };
+  clearBtn.onclick = () => {
+    if(confirm("Clear all markers?")) { markers = []; renderAll(); }
+  };
+
+  exportJsonBtn.onclick = () => {
+    const payload = {
+      tool: "Mindful Kala Body Map",
+      exported_at: new Date().toISOString(),
+      markers: markers.map(m => ({
+        sensation: SENSATIONS.find(s => s.key === m.sensationKey).label,
+        sensationKey: m.sensationKey,
+        intensity: m.intensity,
+        x: m.x, y: m.y,
+        notes: m.notes,
+        timestamp: new Date(m.ts).toISOString()
+      }))
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+    downloadBlob(blob, `mindful-kala-bodymap-${Date.now()}.json`);
+  };
+
+  exportPngBtn.onclick = () => {
+    const svg = new XMLSerializer().serializeToString(bodySvg);
+    const svgBlob = new Blob([svg], {type:"image/svg+xml;charset=utf-8"});
+    const url = URL.createObjectURL(svgBlob);
+
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 520;
+      canvas.height = 820;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      canvas.toBlob((blob) => {
+        downloadBlob(blob, `mindful-kala-bodymap-${Date.now()}.png`);
+        URL.revokeObjectURL(url);
+      });
+    };
+    img.src = url;
+  };
+
+  function downloadBlob(blob, filename){
+    const a = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  intensityVal.textContent = intensity.value;
+  renderAll();
+</script>
+</body>
+</html>
